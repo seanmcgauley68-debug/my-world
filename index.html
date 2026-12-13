@@ -30,10 +30,13 @@ button:disabled{opacity:.55;cursor:default}
 .statement .repeat{border:0;background:#dfeefa;color:#173a68;border-radius:12px;min-height:44px;min-width:48px;padding:8px 10px;font-weight:800;font-size:1.12rem}
 .statement .repeat span{display:block;font-size:.65rem;margin-top:0}
 .speech-notice{font-size:.85rem;color:#5b3c18;background:#fff0d2;border-radius:11px;padding:9px 12px;margin-top:9px}
-.section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
 .section-tab{min-height:61px;border:2px solid #cfdaea;background:#fff;color:#193959;border-radius:16px;font-weight:850;font-size:clamp(.88rem,2vw,1.08rem);box-shadow:0 1px 4px #142f5010}
 .section-tab[aria-pressed=true]{background:#215a99;border-color:#215a99;color:#fff}
 .section-tab .tab-symbol{font-size:1.2em;vertical-align:middle;margin-right:4px}
+.build-tab{display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;text-align:center;padding:7px;color:#193959}
+.build-tab:hover{border-color:#215a99;background:#e6f1fc}
+.build-tab .tab-symbol{margin-right:0}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .card{min-width:0;min-height:clamp(142px,19vh,186px);border:2px solid var(--line);border-bottom:6px solid var(--line);border-radius:23px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#173a68;box-shadow:var(--shadow);padding:13px 7px;position:relative;transition:none}
 .card .picture{font-size:clamp(3rem,9vw,4.4rem);line-height:1.1;filter:none;white-space:nowrap}
@@ -56,7 +59,7 @@ button:disabled{opacity:.55;cursor:default}
  .main{padding:10px 10px 9px}.header{padding:11px 12px}.brand-mark{height:42px;width:42px}.brand h1{font-size:1.08rem}.brand small{font-size:.7rem}
  .sound-toggle{font-size:.77rem;padding:6px 9px}
  .statement{min-height:78px;border-radius:17px;padding:10px 11px;gap:8px}.statement .statement-icon{width:43px;font-size:1.9rem}
- .section-nav{margin:10px 0;gap:7px}.section-tab{min-height:54px;border-radius:12px}
+ .section-nav{margin:10px 0;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.section-tab{min-height:54px;border-radius:12px}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .card{min-height:clamp(106px,16.2vh,151px);border-radius:18px;gap:4px;padding:8px 5px}
  .card .picture{font-size:clamp(2.7rem,11vw,3.65rem)}.card .word{font-size:clamp(1.04rem,5vw,1.29rem)}
@@ -83,6 +86,7 @@ button:disabled{opacity:.55;cursor:default}
     <button class="section-tab" type="button" data-section="need" aria-pressed="true"><span class="tab-symbol" aria-hidden="true">🙋</span>I need</button>
     <button class="section-tab" type="button" data-section="do" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🧩</span>I want</button>
     <button class="section-tab" type="button" data-section="feel" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">😊</span>I feel</button>
+    <a class="section-tab build-tab" href="./build.html" aria-label="Open Build and Learn counting and words game"><span class="tab-symbol" aria-hidden="true">🧱</span>Build &amp; Learn</a>
   </nav>
   <section class="cards" id="cards" aria-label="Picture communication buttons"></section>
 </main>
