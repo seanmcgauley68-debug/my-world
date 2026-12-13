@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173a68">
+<meta name="description" content="A simple picture-to-speech communication board for a young child.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My World · Little Talk</title>
+<style>
+:root{color-scheme:light;--ink:#153352;--blue:#225b99;--line:#cedae8;--bg:#f4f7fb;--white:#fff;--focus:#ffc857;--shadow:0 4px 16px rgba(23,58,104,.09)}
+*{box-sizing:border-box}
+html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;background:var(--bg);color:var(--ink)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(16px,env(safe-area-inset-right)) 13px max(16px,env(safe-area-inset-left));background:#173a68;color:white;border-bottom:5px solid #f5c84c}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:#fff;color:#174671;font-size:29px}
+.brand h1{font-size:1.25rem;line-height:1.1;letter-spacing:-.025em;margin:0}
+.brand small{font-weight:500;color:#e6edf8;font-size:.78rem}
+.sound-toggle{min-height:43px;display:flex;gap:6px;align-items:center;justify-content:center;background:#fff;border:2px solid #fff;border-radius:13px;color:#173a68;padding:8px 11px;font-weight:800;font-size:.83rem;white-space:nowrap}
+.main{width:min(840px,100%);margin:0 auto;padding:13px 14px 14px;flex:1}
+.statement{display:flex;align-items:center;gap:12px;min-height:90px;padding:14px 15px;background:#fff;border:2px solid #c4d6ec;border-radius:20px;box-shadow:var(--shadow)}
+.statement .statement-icon{font-size:2.25rem;width:51px;flex:none;text-align:center;line-height:1.1}
+.statement .statement-text{font-size:clamp(1.05rem,2.6vw,1.45rem);font-weight:850;line-height:1.23;letter-spacing:-.025em;flex:1}
+.statement .repeat{border:0;background:#dfeefa;color:#173a68;border-radius:12px;min-height:44px;min-width:48px;padding:8px 10px;font-weight:800;font-size:1.12rem}
+.statement .repeat span{display:block;font-size:.65rem;margin-top:0}
+.speech-notice{font-size:.85rem;color:#5b3c18;background:#fff0d2;border-radius:11px;padding:9px 12px;margin-top:9px}
+.section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.section-tab{min-height:61px;border:2px solid #cfdaea;background:#fff;color:#193959;border-radius:16px;font-weight:850;font-size:clamp(.88rem,2vw,1.08rem);box-shadow:0 1px 4px #142f5010}
+.section-tab[aria-pressed=true]{background:#215a99;border-color:#215a99;color:#fff}
+.section-tab .tab-symbol{font-size:1.2em;vertical-align:middle;margin-right:4px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.card{min-width:0;min-height:clamp(142px,19vh,186px);border:2px solid var(--line);border-bottom:6px solid var(--line);border-radius:23px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#173a68;box-shadow:var(--shadow);padding:13px 7px;position:relative;transition:none}
+.card .picture{font-size:clamp(3rem,9vw,4.4rem);line-height:1.1;filter:none;white-space:nowrap}
+.card .word{font-size:clamp(1.07rem,2.9vw,1.5rem);font-weight:900;letter-spacing:-.035em;line-height:1.15}
+.card:active,.card[data-selected=true]{border-color:#174b86;border-bottom-color:#174b86;background:#e8f2fe}
+.card:active{transform:translateY(2px)}
+.footer{background:#fff;border-top:2px solid #cedae8;box-shadow:0 -2px 12px #163e6010;padding:11px max(14px,env(safe-area-inset-right)) calc(13px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.core{width:min(840px,100%);margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.core-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:79px;border:2px solid #cad7e7;border-radius:17px;background:#f5f9ff;color:#133657;font-size:1rem;font-weight:900;line-height:1.15}
+.core-button .picture{font-size:1.9rem;line-height:1.2}
+.core-button[data-selected=true]{background:#dbeaff;border-color:#174b86}
+.core-button[data-id=stop]{background:#fff1ec;border-color:#eec9c0}
+.core-button[data-id=no]{background:#fff2f2;border-color:#edcfcc}
+.info{width:min(840px,100%);margin:0 auto;padding:5px 17px 18px;color:#556a7a;font-size:.79rem}
+.info details{max-width:800px}
+.info summary{cursor:pointer;font-weight:700;padding:8px 0}
+.info p{margin:6px 0 10px;line-height:1.5}
+.info a{color:#235b98}
+@media(max-width:600px){
+ .main{padding:10px 10px 9px}.header{padding:11px 12px}.brand-mark{height:42px;width:42px}.brand h1{font-size:1.08rem}.brand small{font-size:.7rem}
+ .sound-toggle{font-size:.77rem;padding:6px 9px}
+ .statement{min-height:78px;border-radius:17px;padding:10px 11px;gap:8px}.statement .statement-icon{width:43px;font-size:1.9rem}
+ .section-nav{margin:10px 0;gap:7px}.section-tab{min-height:54px;border-radius:12px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{min-height:clamp(106px,16.2vh,151px);border-radius:18px;gap:4px;padding:8px 5px}
+ .card .picture{font-size:clamp(2.7rem,11vw,3.65rem)}.card .word{font-size:clamp(1.04rem,5vw,1.29rem)}
+ .footer{padding:9px 10px calc(10px + env(safe-area-inset-bottom))}.core{gap:6px}.core-button{min-height:66px;border-radius:12px;font-size:.88rem}.core-button .picture{font-size:1.6rem}
+}
+@media(max-width:355px){.brand small{display:none}.sound-toggle span{display:none}.section-tab .tab-symbol{display:block;margin:0}.section-tab{min-height:62px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{.header,.section-nav,.footer,.info,.repeat{display:none!important}.main{padding:0}.statement{border:0;box-shadow:none}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">💬</div><div><h1>My World</h1><small>Little Talk</small></div></div>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Turn spoken words off">🔊 <span>Voice on</span></button>
+</header>
+<main class="main">
+  <div class="statement" role="status" aria-live="polite" aria-atomic="true">
+    <span class="statement-icon" id="saidIcon" aria-hidden="true">👋</span>
+    <strong class="statement-text" id="saidText">Tap a picture to talk</strong>
+    <button class="repeat" id="repeat" type="button" aria-label="Speak the last message again" hidden>🔁<span>Again</span></button>
+  </div>
+  <div class="speech-notice" id="speechNotice" role="note" hidden>The pictures still work, but this browser cannot speak. Try a browser with text-to-speech available.</div>
+  <nav class="section-nav" id="sectionNav" aria-label="Choose pictures">
+    <button class="section-tab" type="button" data-section="need" aria-pressed="true"><span class="tab-symbol" aria-hidden="true">🙋</span>I need</button>
+    <button class="section-tab" type="button" data-section="do" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🧩</span>I want</button>
+    <button class="section-tab" type="button" data-section="feel" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">😊</span>I feel</button>
+  </nav>
+  <section class="cards" id="cards" aria-label="Picture communication buttons"></section>
+</main>
+<footer class="footer" aria-label="Everyday words"><div class="core" id="core"></div></footer>
+<div class="info"><details><summary>For grown-ups</summary>
+<p>This quick picture-to-speech board is for trying out communication with a young child. <strong>Show, don't test:</strong> adults can tap a picture while saying the words naturally, and allow time for the child to respond in their own way. Do not require them to use it or make eye contact.</p>
+<p>Keep important words such as <strong>Help</strong> and <strong>Stop</strong> available. A child's usual photographs or familiar symbols may work better than these example pictures. This prototype doesn't collect names, messages or usage information. Spoken audio depends on voices available on the device.</p>
+<p>This is a starting point, not a replacement for the child's speech and language therapy or an individual AAC assessment.</p>
+</details></div>
+<script>
+(()=>{
+  'use strict';
+  const pages={
+    need:[
+      {id:'drink',icon:'🥤',label:'Drink',say:'I want a drink, please.'},
+      {id:'food',icon:'🍎',label:'Food',say:'I want something to eat, please.'},
+      {id:'toilet',icon:'🚽',label:'Toilet',say:'I need the toilet.'},
+      {id:'help',icon:'🙋',label:'Help',say:'Help me, please.'},
+      {id:'break',icon:'🛋️',label:'Break',say:'I need a break.'},
+      {id:'hurt',icon:'🤕',label:'Hurts',say:'Something hurts.'}
+    ],
+    do:[
+      {id:'play',icon:'🧩',label:'Play',say:'I want to play.'},
+      {id:'outside',icon:'🌳',label:'Outside',say:'I want to go outside.'},
+      {id:'book',icon:'📖',label:'Book',say:'I want a book.'},
+      {id:'music',icon:'🎵',label:'Music',say:'I want some music.'},
+      {id:'cuddle',icon:'🧸',label:'Cuddle',say:'I want a cuddle.'},
+      {id:'finished',icon:'🏁',label:'Finished',say:'I am finished.'}
+    ],
+    feel:[
+      {id:'happy',icon:'😊',label:'Happy',say:'I feel happy.'},
+      {id:'sad',icon:'😢',label:'Sad',say:'I feel sad.'},
+      {id:'angry',icon:'😠',label:'Angry',say:'I feel angry.'},
+      {id:'worried',icon:'😟',label:'Worried',say:'I feel worried.'},
+      {id:'tired',icon:'😴',label:'Tired',say:'I am tired.'},
+      {id:'not-sure',icon:'🤷',label:'Not sure',say:'I am not sure.'}
+    ]
+  };
+  const coreWords=[
+    {id:'yes',icon:'✅',label:'Yes',say:'Yes.'},
+    {id:'no',icon:'❌',label:'No',say:'No.'},
+    {id:'more',icon:'➕',label:'More',say:'More, please.'},
+    {id:'stop',icon:'✋',label:'Stop',say:'Stop, please.'}
+  ];
+  const $=(id)=>document.getElementById(id);
+  let section='need',last=null,voiceOn=true,selected=null;
+  try{voiceOn=localStorage.getItem('my-world-voice')!=='off'}catch{}
+  function updateSound(){
+    $('soundToggle').innerHTML=voiceOn?'🔊 <span>Voice on</span>':'🔇 <span>Voice off</span>';
+    $('soundToggle').setAttribute('aria-pressed',String(voiceOn));
+    $('soundToggle').setAttribute('aria-label',voiceOn?'Turn spoken words off':'Turn spoken words on');
+  }
+  function speak(phrase){
+    if(!voiceOn)return;
+    if(!('speechSynthesis' in window)){$('speechNotice').hidden=false;return;}
+    const synth=window.speechSynthesis;
+    try{
+      synth.cancel();
+      const speech=new SpeechSynthesisUtterance(phrase);
+      speech.lang='en-GB';speech.rate=0.88;speech.pitch=1.06;speech.volume=1;
+      const voices=synth.getVoices();
+      const preferred=voices.find(v=>/^en-GB$/i.test(v.lang)&&v.localService)||
+        voices.find(v=>/^en-GB$/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang)&&v.localService);
+      if(preferred)speech.voice=preferred;
+      synth.speak(speech);
+    }catch{$('speechNotice').hidden=false;}
+  }
+  function communicate(item){
+    last=item;
+    $('saidIcon').textContent=item.icon;
+    $('saidText').textContent=item.say;
+    $('repeat').hidden=false;
+    if(navigator.vibrate)navigator.vibrate(18);
+    document.querySelectorAll('.card,.core-button').forEach(b=>b.dataset.selected=String(b.dataset.id===item.id));
+    speak(item.say);
+  }
+  function makeButton(item,core=false){
+    const button=document.createElement('button');
+    button.type='button';button.className=core?'core-button':'card';button.dataset.id=item.id;
+    button.setAttribute('aria-label',item.say);
+    const picture=document.createElement('span');picture.className='picture';picture.setAttribute('aria-hidden','true');picture.textContent=item.icon;
+    const word=document.createElement('span');word.className=core?'label':'word';word.textContent=item.label;
+    button.append(picture,word);
+    button.addEventListener('click',()=>communicate(item));
+    return button;
+  }
+  function render(){
+    const holder=$('cards');holder.replaceChildren();
+    pages[section].forEach(item=>holder.append(makeButton(item)));
+    document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.section===section)));
+    if(last)document.querySelectorAll('.card,.core-button').forEach(b=>b.dataset.selected=String(b.dataset.id===last.id));
+  }
+  document.querySelectorAll('[data-section]').forEach(btn=>btn.addEventListener('click',()=>{
+    section=btn.dataset.section;render();
+  }));
+  coreWords.forEach(item=>$('core').append(makeButton(item,true)));
+  $('repeat').addEventListener('click',()=>{if(last)speak(last.say)});
+  $('soundToggle').addEventListener('click',()=>{
+    voiceOn=!voiceOn;
+    if(!voiceOn&&'speechSynthesis' in window)window.speechSynthesis.cancel();
+    try{localStorage.setItem('my-world-voice',voiceOn?'on':'off')}catch{}
+    updateSound();
+  });
+  if(!('speechSynthesis' in window))$('speechNotice').hidden=false;
+  updateSound();render();
+  // This file works on its own. When hosted, cache its static assets for offline use.
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
