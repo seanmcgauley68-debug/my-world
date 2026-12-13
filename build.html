@@ -4,60 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173a68">
-<meta name="description" content="Build colourful toy bricks, count to ten and explore simple words.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./build.css?v=1">
-<script defer src="./build.js?v=1"></script>
 <title>Build &amp; Learn · My World</title>
+<meta http-equiv="refresh" content="0;url=./index.html#build">
+<script>location.replace('./index.html#build');</script>
 </head>
 <body>
-<header class="header">
- <a class="back" href="./index.html" aria-label="Back to Little Talk">← Little Talk</a>
- <div class="brand"><span class="brand-icon" aria-hidden="true">🧱</span><div><strong>My World</strong><small>Build &amp; Learn</small></div></div>
- <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Voice on</button>
-</header>
-<main class="main">
- <div class="intro"><h1>Let's build!</h1><p>Tap the bricks. You don't need to talk.</p></div>
- <nav class="modes" aria-label="Building games">
-  <button class="mode" type="button" data-mode="count" aria-pressed="true"><span aria-hidden="true">🔢</span> Count</button>
-  <button class="mode" type="button" data-mode="words" aria-pressed="false"><span aria-hidden="true">🔤</span> Words</button>
- </nav>
- <section class="game" id="countPanel" aria-labelledby="countHeading">
-  <div class="game-heading">
-   <div><h2 id="countHeading">Build a wall</h2><p>Tap a coloured brick to add it.</p></div>
-   <div class="counter" aria-live="polite" aria-atomic="true"><strong id="countNumber">0</strong><span id="countWord">Let's build</span></div>
-  </div>
-  <div class="build-site" aria-label="Building area">
-   <div class="wall" id="wall" role="img" aria-label="Empty building wall"></div>
-   <div class="ground" aria-hidden="true"></div>
-  </div>
-  <div class="feedback" id="countFeedback" role="status" aria-live="polite">Choose a brick!</div>
-  <div class="brick-palette" id="brickPalette" role="group" aria-label="Add a coloured brick"></div>
-  <div class="actions">
-   <button id="undoBrick" type="button">↩ Take one off</button>
-   <button id="resetWall" type="button">🔄 Start again</button>
-  </div>
- </section>
- <section class="game" id="wordsPanel" aria-labelledby="wordsHeading" hidden>
-  <div class="game-heading"><div><h2 id="wordsHeading">Build a word</h2><p>Choose a picture, then tap the letter bricks.</p></div></div>
-  <div class="picture-choices" id="pictureChoices" role="group" aria-label="Choose a word picture"></div>
-  <div class="word-board">
-   <button class="word-picture" id="wordPicture" type="button" aria-label="Hear this word"><span id="pictureIcon" aria-hidden="true">🐱</span><strong id="pictureName">Cat</strong><span class="listen">🔊 Hear word</span></button>
-   <div class="letter-slots" id="letterSlots" aria-label="Bricks in your word"></div>
-  </div>
-  <div class="feedback" id="wordFeedback" role="status" aria-live="polite">Tap the first letter brick.</div>
-  <div class="letter-palette" id="letterPalette" role="group" aria-label="Letter bricks"></div>
-  <div class="actions">
-   <button id="resetWord" type="button">🔄 Build again</button>
-   <button id="nextWord" type="button">➡ Next picture</button>
-  </div>
- </section>
- <p class="smallprint">Just for exploring. No scores, timers or wrong-answer sounds. Voice uses this device.</p>
-</main>
-<footer class="quick-talk" aria-label="Important words">
- <button id="help" type="button"><span aria-hidden="true">🙋</span> Help</button>
- <button id="stop" type="button"><span aria-hidden="true">✋</span> Stop</button>
-</footer>
+<p><a href="./index.html#build">Open Build &amp; Learn in My World</a></p>
 </body>
 </html>
