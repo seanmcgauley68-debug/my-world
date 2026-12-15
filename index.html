@@ -7,6 +7,8 @@
 <meta name="description" content="A simple picture-to-speech communication board for a young child.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./activities.css?v=5">
+<script defer src="./activities.js?v=5"></script>
 <title>My World · Little Talk</title>
 <style>
 :root{color-scheme:light;--ink:#153352;--blue:#225b99;--line:#cedae8;--bg:#f4f7fb;--white:#fff;--focus:#ffc857;--shadow:0 4px 16px rgba(23,58,104,.09)}
@@ -140,6 +142,7 @@ button:disabled{opacity:.55;cursor:default}
     <button class="section-tab" type="button" data-section="do" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🧩</span>I want</button>
     <button class="section-tab" type="button" data-section="feel" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">😊</span>I feel</button>
     <button class="section-tab" id="buildLaunch" type="button" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🧱</span>Build &amp; Learn</button>
+    <button class="section-tab" id="nowNextLaunch" type="button" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🗓️</span>Now &amp; Next</button>
   </nav>
   <div id="choiceOptions" class="choice-options" hidden>
     <strong id="choiceHint">Choose one picture</strong>
@@ -147,11 +150,53 @@ button:disabled{opacity:.55;cursor:default}
   </div>
   <section class="cards" id="cards" aria-label="Picture communication buttons"></section>
 
+  <section id="nowNextPanel" class="activity-panel" hidden aria-label="Now and next picture schedule">
+    <div class="activity-card">
+      <h2>Now &amp; Next</h2>
+      <p>Two pictures to show what is happening now and what comes next. You choose when to move on.</p>
+      <div class="now-next-board">
+        <div class="now-next-column">
+          <div class="now-next-heading">NOW</div>
+          <button class="now-next-picture" type="button" id="nowPicture" aria-label="Hear the current activity">
+            <span class="picture" aria-hidden="true" id="nowPictureIcon">🧺</span>
+            <span id="nowPictureText">Tidy up</span>
+          </button>
+        </div>
+        <div class="now-next-column next">
+          <div class="now-next-heading">NEXT</div>
+          <button class="now-next-picture" type="button" id="nextPicture" aria-label="Hear the next activity">
+            <span class="picture" aria-hidden="true" id="nextPictureIcon">🫧</span>
+            <span id="nextPictureText">Bubbles</span>
+          </button>
+        </div>
+      </div>
+      <div class="activity-actions">
+        <button type="button" class="activity-button" id="saySequence">🔊 Hear now and next</button>
+        <button type="button" class="activity-button" id="nextNow">➡ Now do next</button>
+      </div>
+      <details class="now-next-picker">
+        <summary>For grown-ups: choose the pictures</summary>
+        <div class="now-next-picker-fields">
+          <label>Now <select id="nowChoice" aria-label="Choose what happens now"></select></label>
+          <label>Next <select id="nextChoice" aria-label="Choose what happens next"></select></label>
+        </div>
+        <div class="now-next-presets" aria-label="Quick picture pairs">
+          <button type="button" data-now-preset="tidy,bubbles">🧺 Tidy → 🫧 Bubbles</button>
+          <button type="button" data-now-preset="wash,snack">🧼 Wash → 🍎 Snack</button>
+          <button type="button" data-now-preset="snack,outside">🍎 Snack → 🌳 Outside</button>
+          <button type="button" data-now-preset="play,break">🧩 Play → 🛋️ Break</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <section id="buildPanel" class="build-panel" hidden aria-label="Build and learn counting, phonics and bubbles">
     <div class="build-switch" role="group" aria-label="Game type">
       <button type="button" id="buildCountTab" aria-pressed="true">🔢 Count</button>
       <button type="button" id="buildWordsTab" aria-pressed="false">🔤 Sounds</button>
       <button type="button" id="buildBubblesTab" aria-pressed="false">🫧 Bubbles</button>
+      <button type="button" id="buildMatchTab" aria-pressed="false">🧩 Match</button>
+      <button type="button" id="buildSensoryTab" aria-pressed="false">✨ Sensory</button>
     </div>
     <div class="build-card" id="buildCountArea">
       <div class="build-heading"><div><h2>Build a wall</h2><p>Tap a colourful brick!</p></div><div class="build-counter"><span id="buildNumber">0</span><small id="buildNumberWord">Let's build</small></div></div>
@@ -175,6 +220,60 @@ button:disabled{opacity:.55;cursor:default}
       <div class="build-actions bubble-actions">
         <button id="moreBubbles" type="button">🫧 More bubbles</button>
         <button id="finishedBubbles" type="button">✋ Finished</button>
+      </div>
+    </div>
+    <div class="build-card activity-view" id="buildMatchArea" hidden>
+      <div class="build-heading"><div><h2>Match &amp; Post</h2><p>Find the same picture and tap the matching box. No dragging needed.</p></div></div>
+      <div class="match-demo">
+        <button type="button" class="match-item" id="matchObject" aria-label="Hear the picture">
+          <span class="match-icon" id="matchIcon" aria-hidden="true">🫧</span>
+          <span id="matchName">Bubbles</span>
+        </button>
+      </div>
+      <div class="match-boxes" id="matchBoxes" role="group" aria-label="Choose the matching posting box"></div>
+      <p class="activity-status" id="matchFeedback" role="status" aria-live="polite">Find the same picture.</p>
+      <div class="activity-actions">
+        <button type="button" class="activity-button" id="matchAgain">🔄 Again</button>
+        <button type="button" class="activity-button" id="matchNext">➡ Another picture</button>
+      </div>
+    </div>
+    <div class="build-card activity-view" id="buildSensoryArea" hidden>
+      <div class="build-heading"><div><h2>Sensory Play</h2><p>Watch what happens when you tap. There are no timers or automatic effects.</p></div></div>
+      <div class="sensory-picker" role="group" aria-label="Choose a sensory activity">
+        <button type="button" id="sensoryWaterTab" aria-pressed="true">💧 Water</button>
+        <button type="button" id="sensoryFloatTab" aria-pressed="false">🎈 Float</button>
+        <button type="button" id="sensoryFizzTab" aria-pressed="false">🫧 Fizz &amp; Foam</button>
+      </div>
+      <div id="sensoryWater">
+        <div class="sensory-scene">
+          <button type="button" class="pour-jug" id="waterPour" aria-label="Pour water">
+            🫗<small>Pour</small>
+          </button>
+          <div class="water-cup" role="img" aria-label="Cup filling with water">
+            <div class="water-fill" id="waterFill"></div><span id="waterCount"></span>
+          </div>
+        </div>
+        <p class="activity-status" id="waterFeedback" role="status" aria-live="polite">Tap the jug to pour.</p>
+        <div class="activity-actions"><button class="activity-button" type="button" id="waterEmpty">🔄 Empty &amp; again</button></div>
+      </div>
+      <div id="sensoryFloat" hidden>
+        <div class="float-objects" role="group" aria-label="Tap to float up or down">
+          <button type="button" data-float-object="Balloon"><span class="float-object-icon">🎈<small>Balloon</small></span></button>
+          <button type="button" data-float-object="Feather"><span class="float-object-icon">🪶<small>Feather</small></span></button>
+          <button type="button" data-float-object="Bubble"><span class="float-object-icon">🫧<small>Bubble</small></span></button>
+        </div>
+        <p class="activity-status" id="floatFeedback" role="status" aria-live="polite">Tap something to make it float.</p>
+        <div class="activity-actions"><button class="activity-button" type="button" id="floatReset">🔄 Start again</button></div>
+      </div>
+      <div id="sensoryFizz" hidden>
+        <div class="sensory-scene">
+          <button type="button" class="fizz-beaker" id="fizzTap" aria-label="Make fizz">
+            <span aria-hidden="true">🧪</span><strong>Tap for fizz!</strong>
+          </button>
+        </div>
+        <div class="fizz-dots" id="fizzDots" aria-hidden="true"></div>
+        <p class="activity-status" id="fizzFeedback" role="status" aria-live="polite">Tap to make fizz.</p>
+        <div class="activity-actions"><button class="activity-button" type="button" id="fizzAgain">🫧 More fizz</button></div>
       </div>
     </div>
     <p class="build-note">No scores, no timers, no wrong-answer noises. Your communication pictures remain available. Let the child choose when to stop.</p>
@@ -352,12 +451,41 @@ $('finishedBubbles').addEventListener('click',()=>{
  speak('I am finished.');
 });
 renderBubbles();
-function switchGame(next){mode=next;$('buildCountArea').hidden=next!=='count';$('buildWordsArea').hidden=next!=='words';$('buildBubblesArea').hidden=next!=='bubbles';$('buildCountTab').setAttribute('aria-pressed',String(next==='count'));$('buildWordsTab').setAttribute('aria-pressed',String(next==='words'));$('buildBubblesTab').setAttribute('aria-pressed',String(next==='bubbles'))}
-$('buildCountTab').addEventListener('click',()=>switchGame('count'));$('buildWordsTab').addEventListener('click',()=>switchGame('words'));$('buildBubblesTab').addEventListener('click',()=>switchGame('bubbles'));
-function openBuild(open){$('buildPanel').hidden=!open;$('cards').hidden=open;$('choiceOptions').hidden=open||document.querySelector('[data-section="do"]').getAttribute('aria-pressed')!=='true';$('buildLaunch').setAttribute('aria-pressed',String(open));if(open)document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed','false'));$('sectionNav').setAttribute('aria-label',open?'Choose game or pictures':'Choose pictures');}
-$('buildLaunch').addEventListener('click',()=>openBuild(true));document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>openBuild(false)));
+function switchGame(next){
+ mode=next;
+ for(const [kind,panel] of [['count','buildCountArea'],['words','buildWordsArea'],['bubbles','buildBubblesArea'],['match','buildMatchArea'],['sensory','buildSensoryArea']])
+  $(panel).hidden=next!==kind;
+ for(const [kind,tab] of [['count','buildCountTab'],['words','buildWordsTab'],['bubbles','buildBubblesTab'],['match','buildMatchTab'],['sensory','buildSensoryTab']])
+  $(tab).setAttribute('aria-pressed',String(next===kind));
+}
+for(const [kind,tab] of [['count','buildCountTab'],['words','buildWordsTab'],['bubbles','buildBubblesTab'],['match','buildMatchTab'],['sensory','buildSensoryTab']])
+ $(tab).addEventListener('click',()=>switchGame(kind));
+function openBuild(open){
+ $('nowNextPanel').hidden=true;
+ $('nowNextLaunch').setAttribute('aria-pressed','false');
+ $('buildPanel').hidden=!open;
+ $('cards').hidden=open;
+ $('choiceOptions').hidden=open||document.querySelector('[data-section="do"]').getAttribute('aria-pressed')!=='true';
+ $('buildLaunch').setAttribute('aria-pressed',String(open));
+ if(open)document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed','false'));
+ $('sectionNav').setAttribute('aria-label',open?'Choose game or pictures':'Choose pictures');
+}
+function openNowNext(){
+ $('nowNextPanel').hidden=false;
+ $('cards').hidden=true;
+ $('buildPanel').hidden=true;
+ $('choiceOptions').hidden=true;
+ $('buildLaunch').setAttribute('aria-pressed','false');
+ $('nowNextLaunch').setAttribute('aria-pressed','true');
+ document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed','false'));
+ $('sectionNav').setAttribute('aria-label','Choose pictures or activities');
+}
+$('buildLaunch').addEventListener('click',()=>openBuild(true));
+$('nowNextLaunch').addEventListener('click',openNowNext);
+document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>openBuild(false)));
 showCount();showWord();switchGame('count');
 if(location.hash==='#build')openBuild(true);
+if(location.hash==='#now-next')openNowNext();
 })();
 </script>
 </body>
