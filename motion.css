@@ -62,7 +62,7 @@ html[data-myworld-motion="on"] #nextPicture.mw-just-changed{border-color:#5398d1
 html[data-myworld-motion="on"] .posting-ghost{animation:mwPostFly .75s cubic-bezier(.16,.68,.31,1) forwards}
 @keyframes mwPostFly{
  0%{opacity:1;transform:translate(0,0) scale(1)}
- 75%{opacity:1;transform:translate(calc(var(--mw-dx)*.87),calc(var(--mw-dy)*.87)) scale(.65)}
+ 75%{opacity:1;transform:translate(var(--mw-dx),var(--mw-dy)) scale(.65)}
  100%{opacity:0;transform:translate(var(--mw-dx),var(--mw-dy)) scale(.27)}
 }
 html[data-myworld-motion="on"] .match-box.correct{animation:mwMatchGlow .78s ease-out both}
