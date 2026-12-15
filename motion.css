@@ -1,0 +1,159 @@
+/* My World – gentle, child-triggered sensory motion (v6).
+   A visible Motion toggle controls every effect; OS reduced-motion takes priority.
+   Motion is enhancement only: all communication and games work without it. */
+.header{flex-wrap:wrap}
+.header-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.motion-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:43px;
+ padding:8px 11px;border:2px solid #e2eef8;border-radius:13px;background:#eaf4ff;
+ color:#173a68;font:inherit;font-size:.83rem;font-weight:850;white-space:nowrap;cursor:pointer}
+.motion-toggle[aria-pressed="false"]{background:#fff;color:#173a68}
+@media(max-width:480px){
+ .header{gap:5px;padding:9px 10px}
+ .brand{gap:6px}.brand-mark{width:38px;height:38px;font-size:24px}
+ .header .brand h1{font-size:1.02rem}
+ .header-controls{gap:5px}
+ .header .sound-toggle,.header .motion-toggle{min-height:43px;padding:6px 8px;font-size:.74rem}
+}
+@media(max-width:340px){.header{align-items:flex-start}.header-controls{width:100%;justify-content:flex-end}}
+
+/* Interactive bubbles breathe and float gently. Pop leaves a visible expanding ring. */
+.bubble-scene{position:relative;isolation:isolate}
+.bubble-scene::before,.bubble-scene::after{content:"";position:absolute;display:block;pointer-events:none;
+ z-index:0;border-radius:50%;border:2px solid #c9ecfb;
+ background:radial-gradient(circle at 28% 25%,#ffffffda,#d2f4ff5a 58%,#b8d8ff66)}
+.bubble-scene::before{width:44px;height:44px;left:4%;top:13%;opacity:.55}
+.bubble-scene::after{width:28px;height:28px;right:8%;bottom:9%;opacity:.7}
+.bubble-scene .bubble{z-index:1}
+html[data-myworld-motion="on"] .bubble-scene::before{animation:mwTinyFloat 6.2s ease-in-out infinite alternate}
+html[data-myworld-motion="on"] .bubble-scene::after{animation:mwTinyFloat 7s ease-in-out -2s infinite alternate-reverse}
+html[data-myworld-motion="on"] .bubble-scene .bubble{animation:mwBubbleSway 5s ease-in-out infinite alternate}
+html[data-myworld-motion="on"] .bubble-scene .bubble:nth-of-type(2){animation-duration:6.4s;animation-delay:-1.6s}
+html[data-myworld-motion="on"] .bubble-scene .bubble:nth-of-type(3){animation-duration:5.4s;animation-delay:-2.4s}
+html[data-myworld-motion="on"] .bubble-scene .bubble:nth-of-type(4){animation-duration:6.1s;animation-delay:-.9s}
+html[data-myworld-motion="on"] .bubble-scene .bubble:nth-of-type(5){animation-duration:7s;animation-delay:-3.4s}
+html[data-myworld-motion="on"] .bubble-scene .bubble:nth-of-type(6){animation-duration:5.7s;animation-delay:-2.1s}
+@keyframes mwBubbleSway{0%{transform:translate(-3px,5px) scale(.97)}100%{transform:translate(4px,-7px) scale(1.02)}}
+@keyframes mwTinyFloat{0%{transform:translateY(10px)}100%{transform:translate(6px,-18px)}}
+.mw-pop-ring{position:absolute;z-index:4;pointer-events:none;display:block;
+ width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:50%;
+ border:5px solid #8acee9;box-shadow:0 0 0 5px #eaffff6e,inset 0 0 10px #fff}
+.mw-pop-ring::before,.mw-pop-ring::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;
+ border:2px solid #83d7eb;background:#e4faff}
+.mw-pop-ring::before{left:-10px;top:11px}
+.mw-pop-ring::after{right:-15px;bottom:15px}
+html[data-myworld-motion="on"] .mw-pop-ring{animation:mwBubbleBurst .73s ease-out both}
+@keyframes mwBubbleBurst{0%{opacity:1;transform:scale(.35)}45%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.8)}}
+
+/* Toy brick landing, gentle word success and accessible tap response. */
+html[data-myworld-motion="on"] .mw-brick-land{animation:mwBrickLand .45s cubic-bezier(.23,.88,.35,1.18) both}
+html[data-myworld-motion="on"] .mw-word-complete{animation:mwWordComplete .67s ease-out both}
+html[data-myworld-motion="on"] .mw-card-tap{animation:mwCardTap .54s ease-out both}
+@keyframes mwBrickLand{0%{opacity:.45;transform:translateY(-24px) scale(.9)}70%{opacity:1;transform:translateY(3px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes mwWordComplete{0%,100%{transform:scale(1)}48%{transform:scale(1.035)}}
+@keyframes mwCardTap{0%,100%{transform:scale(1)}55%{transform:scale(1.08)}}
+html[data-myworld-motion="on"] .now-next-picture.mw-just-changed .picture{animation:mwCardTap .55s ease-out both}
+html[data-myworld-motion="on"] #nowPicture.mw-just-changed,
+html[data-myworld-motion="on"] #nextPicture.mw-just-changed{border-color:#5398d1}
+
+/* Posting/matching: picture visibly flies into its matching box. */
+.posting-ghost{position:fixed;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;
+ width:72px;height:72px;font-size:4rem;line-height:1;border-radius:22px;
+ background:#f0fbffdf;box-shadow:0 4px 18px #1e67992b}
+html[data-myworld-motion="on"] .posting-ghost{animation:mwPostFly .75s cubic-bezier(.16,.68,.31,1) forwards}
+@keyframes mwPostFly{
+ 0%{opacity:1;transform:translate(0,0) scale(1)}
+ 75%{opacity:1;transform:translate(var(--mw-dx),var(--mw-dy)) scale(.65)}
+ 100%{opacity:0;transform:translate(var(--mw-dx),var(--mw-dy)) scale(.27)}
+}
+html[data-myworld-motion="on"] .match-box.correct{animation:mwMatchGlow .78s ease-out both}
+@keyframes mwMatchGlow{0%,100%{box-shadow:0 0 0 0 #9be5c033}55%{box-shadow:0 0 0 9px #9be5c05e}}
+
+/* Water pours from a tilting jug, with a falling stream and a wavy waterline. */
+#sensoryWater .sensory-scene{position:relative;isolation:isolate}
+#sensoryWater .pour-jug{position:relative;z-index:3;transform-origin:75% 77%}
+#sensoryWater .water-cup{z-index:2}
+.pour-stream{position:absolute;z-index:4;pointer-events:none;opacity:0;width:13px;height:96px;
+ left:50%;top:28%;transform-origin:top center;transform:rotate(-9deg) scaleY(0);
+ border-radius:9px;background:linear-gradient(90deg,#71c6ec,#d5f8ff 43%,#61b5e8);
+ box-shadow:0 0 9px #7ad4f575}
+.pour-stream::before,.pour-stream::after{content:"";position:absolute;width:10px;height:14px;
+ background:#b9f1ff;border-radius:50%;bottom:-9px}
+.pour-stream::before{left:-8px}.pour-stream::after{right:-11px;bottom:-23px}
+html[data-myworld-motion="on"] #sensoryWater .sensory-scene.mw-pouring #waterPour{
+ animation:mwJugPour .76s ease-in-out both}
+html[data-myworld-motion="on"] #sensoryWater .sensory-scene.mw-pouring .pour-stream{
+ animation:mwWaterStream .76s ease-in-out both}
+@keyframes mwJugPour{0%,100%{transform:rotate(0)}35%,70%{transform:rotate(-13deg)}}
+@keyframes mwWaterStream{
+ 0%{opacity:0;transform:rotate(-9deg) scaleY(0)}
+ 27%,75%{opacity:.95;transform:rotate(-9deg) scaleY(1)}
+ 100%{opacity:0;transform:rotate(-9deg) scaleY(.3)}
+}
+.water-fill{background:linear-gradient(135deg,#85d6f8,#55b7eb,#8ddcf7)}
+.water-fill::before{content:"";position:absolute;top:-8px;left:-4%;width:108%;height:17px;
+ border-radius:50%;background:linear-gradient(90deg,#c4f6ff,#5bbdee,#c5f5ff)}
+html[data-myworld-motion="on"] .water-fill{transition:height .65s cubic-bezier(.2,.5,.2,1)}
+html[data-myworld-motion="on"] .water-fill.mw-has-water::before{
+ animation:mwWaterRipple 2.2s ease-in-out infinite alternate}
+@keyframes mwWaterRipple{0%{transform:translateX(-4px) scaleY(.78)}
+ 100%{transform:translateX(4px) scaleY(1.2)}}
+
+/* Float: each tap lifts an object, which then drifts softly until lowered. */
+.float-objects button{overflow:hidden;isolation:isolate}
+.float-objects button::before{content:"";position:absolute;inset:auto 0 0;height:22px;
+ background:linear-gradient(transparent,#9adbf963);border-radius:0 0 15px 15px}
+html[data-myworld-motion="on"] .float-objects button[data-up="true"] .float-object-icon{
+ animation:mwObjectFloat 3.2s ease-in-out infinite alternate}
+html[data-myworld-motion="on"] .float-objects button:nth-child(2)[data-up="true"] .float-object-icon{
+ animation-duration:3.8s;animation-delay:-.7s}
+html[data-myworld-motion="on"] .float-objects button:nth-child(3)[data-up="true"] .float-object-icon{
+ animation-duration:2.9s;animation-delay:-1.3s}
+@keyframes mwObjectFloat{
+ 0%{transform:translate(-4px,-62px) rotate(-4deg)}
+ 100%{transform:translate(5px,-84px) rotate(4deg)}
+}
+@media(max-width:600px){
+ @keyframes mwObjectFloat{
+  0%{transform:translate(-3px,-42px) rotate(-4deg)}
+  100%{transform:translate(4px,-58px) rotate(4deg)}
+ }
+}
+
+/* Fizz: child adds a little foam with each tap, little circles rise and settle. */
+.fizz-beaker{position:relative;overflow:hidden;isolation:isolate}
+.fizz-beaker>span:not(.foam-cloud),.fizz-beaker>strong{position:relative;z-index:2}
+.foam-cloud{position:absolute;pointer-events:none;z-index:1;left:6%;right:6%;bottom:0;
+ height:0;border-radius:50% 50% 18px 18px;background:linear-gradient(180deg,#f9fdff,#e7c9f9b8 35%,#92e0eeaa);
+ box-shadow:inset 0 7px 11px #ffffffcc}
+.foam-cloud::before,.foam-cloud::after{content:"";position:absolute;border-radius:50%;border:2px solid #cbecfb;
+ background:#f3feffbd;top:-10px}
+.foam-cloud::before{width:45px;height:24px;left:5%}
+.foam-cloud::after{width:38px;height:21px;right:7%;top:-6px}
+html[data-myworld-motion="on"] .foam-cloud{transition:height .45s ease-out}
+html[data-myworld-motion="on"] .fizz-beaker.mw-fizzing{animation:mwFizzPulse .55s ease-out}
+html[data-myworld-motion="on"] .fizz-dot:not([hidden]){animation:mwFizzBubble .75s ease-out both}
+@keyframes mwFizzPulse{0%,100%{transform:scale(1)}60%{transform:scale(1.04)}}
+@keyframes mwFizzBubble{0%{opacity:0;transform:translateY(13px) scale(.5)}
+ 65%{opacity:1;transform:translateY(-9px) scale(1.1)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Off means off immediately, including pre-existing continuous animations.
+   Reduced-motion device settings are honoured even without local preference. */
+html[data-myworld-motion="off"] .bubble,
+html[data-myworld-motion="off"] .bubble-scene::before,
+html[data-myworld-motion="off"] .bubble-scene::after,
+html[data-myworld-motion="off"] .water-fill,
+html[data-myworld-motion="off"] .water-fill::before,
+html[data-myworld-motion="off"] .float-object-icon,
+html[data-myworld-motion="off"] .foam-cloud,
+html[data-myworld-motion="off"] .fizz-dot,
+html[data-myworld-motion="off"] .mw-pop-ring,
+html[data-myworld-motion="off"] .posting-ghost{
+ animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ .bubble,.bubble-scene::before,.bubble-scene::after,
+ .water-fill,.water-fill::before,.float-object-icon,.foam-cloud,.fizz-dot,
+ .mw-pop-ring,.posting-ghost,.mw-brick-land,.mw-word-complete,.mw-card-tap,
+ .now-next-picture,.fizz-beaker,.pour-jug,.pour-stream{
+  animation:none!important;transition:none!important}
+}

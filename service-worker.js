@@ -1,6 +1,6 @@
 // Cache-version bump replaces the older split-page game on installed devices.
-const CACHE='my-world-little-talk-v5';
-const FILES=['./','./index.html','./build.html','./activities.css','./activities.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='my-world-little-talk-v6';
+const FILES=['./','./index.html','./build.html','./activities.css','./activities.js','./motion.css','./motion.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
