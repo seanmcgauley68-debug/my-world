@@ -65,3 +65,7 @@
 @media(prefers-reduced-motion:reduce){
  .float-object-icon,.water-fill{transition:none!important}
 }
+
+/* Five main destinations on wider screens; keep two large columns on phones. */
+body .section-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){body .section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
