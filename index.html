@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./activities.css?v=5">
 <script defer src="./activities.js?v=5"></script>
+<script defer src="./motion.js?v=6"></script>
 <title>My World · Little Talk</title>
 <style>
 :root{color-scheme:light;--ink:#153352;--blue:#225b99;--line:#cedae8;--bg:#f4f7fb;--white:#fff;--focus:#ffc857;--shadow:0 4px 16px rgba(23,58,104,.09)}
@@ -124,11 +125,15 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:520px){.bubble-scene{min-height:250px;gap:13px 8px;padding:12px 6px}.bubble{width:min(90px,94%)}.choice-options button{font-size:.9rem}.cards.two-choice .card{min-height:175px}}
 
 </style>
+<link rel="stylesheet" href="./motion.css?v=6">
 </head>
 <body>
 <header class="header">
   <div class="brand"><div class="brand-mark" aria-hidden="true">💬</div><div><h1>My World</h1><small>Little Talk</small></div></div>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Turn spoken words off">🔊 <span>Voice on</span></button>
+  <div class="header-controls">
+    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Turn spoken words off">🔊 <span>Voice on</span></button>
+    <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="true" aria-label="Pause sensory animations">✨ Motion on</button>
+  </div>
 </header>
 <main class="main">
   <div class="statement" role="status" aria-live="polite" aria-atomic="true">
@@ -287,7 +292,7 @@ button:disabled{opacity:.55;cursor:default}
 <p>To practise choosing, open <strong>I want</strong> for two large pictures: bubbles or water play. You can reveal other pictures with <strong>More pictures</strong>. When possible, model choices with real objects too. Build &amp; Learn also has a calm bubble-popping activity.</p>
   <p>Early phonics uses <strong>lower-case sounds</strong>, not letter names. The sound bricks show the letters; a grown-up can model each school's agreed phoneme pronunciation. The app speaks the whole word for blending; browser voices cannot reliably produce individual phonemes.</p>
   <p><strong>Now &amp; Next:</strong> the grown-up chooses two familiar activities, such as tidy up then bubbles. Tap a picture to hear it, and only move to the next activity when the child is ready. This is a visual aid, not a countdown or a requirement to comply.</p>
-  <p><strong>Match &amp; Post:</strong> model the matching picture and let the child tap either large box. No dragging or precise grip is needed. <strong>Sensory Play:</strong> pour water, float objects or make gentle fizz/foam on demand. Nothing moves automatically, and all games can be repeated without pressure.</p>
+  <p><strong>Match &amp; Post:</strong> model the matching picture and let the child tap either large box. No dragging or precise grip is needed. <strong>Sensory Play:</strong> bubbles float and pop, water pours, objects drift and fizz/foam grows on each tap. The movement is deliberately gentle, with no flashing or pressure to complete a game. Use <strong>Motion on/off</strong> at the top to pause animation at any time. All activities still work when animation is off.</p>
   <p>This is a starting point, not a replacement for the child's speech and language therapy or an individual AAC assessment.</p>
 </details></div>
 <script>
