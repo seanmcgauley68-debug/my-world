@@ -1,5 +1,5 @@
 // Cache-version bump replaces the older split-page game on installed devices.
-const CACHE='my-world-little-talk-v3';
+const CACHE='my-world-little-talk-v4';
 const FILES=['./','./index.html','./build.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',event=>{

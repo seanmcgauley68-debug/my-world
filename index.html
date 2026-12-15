@@ -68,8 +68,8 @@ button:disabled{opacity:.55;cursor:default}
 
 /* Build & Learn – a calm touch-first game, no incorrect-answer sounds. */
 .build-panel{display:grid;gap:16px}
-.build-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.build-switch button{background:#fff;border:2px solid #c6d8e9;border-radius:15px;min-height:62px;font-weight:850;color:#173a68;font-size:1.08rem}
+.build-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.build-switch button{background:#fff;border:2px solid #c6d8e9;border-radius:15px;min-height:62px;font-weight:850;color:#173a68;font-size:clamp(.86rem,2.6vw,1.08rem)}
 .build-switch button[aria-pressed="true"]{background:#225b99;color:#fff;border-color:#225b99}
 .build-card{padding:16px;background:white;border:2px solid #d0deeb;border-radius:19px;box-shadow:0 4px 16px #173a6812}
 .build-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -107,6 +107,20 @@ button:disabled{opacity:.55;cursor:default}
 .build-note{font-size:.8rem;color:#53667a;text-align:center;margin:0}
 @media(max-width:570px){.build-card{padding:11px}.build-pictures{grid-template-columns:repeat(3,1fr)}.build-scene{min-height:225px}.build-counter span{font-size:2.1rem}.build-slot{width:55px;height:60px}.build-word-pic{min-height:102px}.build-word-scene{gap:10px}.build-choice{font-size:.75rem;padding:5px 1px}.build-choices{gap:6px}}
 
+.choice-options{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;color:#173a68}
+.choice-options strong{font-size:1.02rem}
+.choice-options button{min-height:46px;padding:9px 14px;background:#e7f1fc;border:2px solid #b6cde4;border-radius:12px;font-weight:800;color:#163e69}
+.cards.two-choice{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards.two-choice .card{min-height:clamp(175px,30vh,250px)}
+.cards.two-choice .card .picture{font-size:clamp(3.5rem,12vw,5rem)}
+.bubble-scene{min-height:295px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px;align-items:center;justify-items:center;padding:24px 12px;border:2px solid #d2e9f5;border-radius:19px;background:linear-gradient(160deg,#eafaff,#def1fc);overflow:hidden}
+.bubble{position:relative;width:min(106px,94%);aspect-ratio:1;border-radius:50%;border:3px solid #86d3ed;background:radial-gradient(circle at 28% 27%,#ffffffee 0%,#ffffff88 12%,#b8edff 37%,#8ad4fa88 70%,#eec9ff88 100%);box-shadow:inset -12px -11px 19px #6d9acb30,inset 7px 9px 19px #ffffff90,0 5px 10px #3f8cac22;touch-action:manipulation}
+.bubble::before{content:'';position:absolute;left:23%;top:15%;width:25%;height:15%;border-radius:50%;background:#ffffffab;transform:rotate(-30deg)}
+.bubble:active{transform:scale(.92)}
+.bubble[hidden]{display:none!important}
+.bubble-actions button{font-size:1.05rem;min-height:55px}
+@media(max-width:520px){.bubble-scene{min-height:250px;gap:13px 8px;padding:12px 6px}.bubble{width:min(90px,94%)}.choice-options button{font-size:.9rem}.cards.two-choice .card{min-height:175px}}
+
 </style>
 </head>
 <body>
@@ -127,12 +141,17 @@ button:disabled{opacity:.55;cursor:default}
     <button class="section-tab" type="button" data-section="feel" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">😊</span>I feel</button>
     <button class="section-tab" id="buildLaunch" type="button" aria-pressed="false"><span class="tab-symbol" aria-hidden="true">🧱</span>Build &amp; Learn</button>
   </nav>
+  <div id="choiceOptions" class="choice-options" hidden>
+    <strong id="choiceHint">Choose one picture</strong>
+    <button id="moreChoices" type="button" aria-expanded="false">More pictures</button>
+  </div>
   <section class="cards" id="cards" aria-label="Picture communication buttons"></section>
 
-  <section id="buildPanel" class="build-panel" hidden aria-label="Build and learn counting and words">
+  <section id="buildPanel" class="build-panel" hidden aria-label="Build and learn counting, phonics and bubbles">
     <div class="build-switch" role="group" aria-label="Game type">
       <button type="button" id="buildCountTab" aria-pressed="true">🔢 Count</button>
-      <button type="button" id="buildWordsTab" aria-pressed="false">🔤 Words</button>
+      <button type="button" id="buildWordsTab" aria-pressed="false">🔤 Sounds</button>
+      <button type="button" id="buildBubblesTab" aria-pressed="false">🫧 Bubbles</button>
     </div>
     <div class="build-card" id="buildCountArea">
       <div class="build-heading"><div><h2>Build a wall</h2><p>Tap a colourful brick!</p></div><div class="build-counter"><span id="buildNumber">0</span><small id="buildNumberWord">Let's build</small></div></div>
@@ -142,14 +161,23 @@ button:disabled{opacity:.55;cursor:default}
       <div class="build-actions"><button type="button" id="buildUndo">↩ Take one off</button><button type="button" id="buildRestart">🔄 Start again</button></div>
     </div>
     <div class="build-card" id="buildWordsArea" hidden>
-      <div class="build-heading"><div><h2>Build a word</h2><p>Tap the letter bricks to make a word.</p></div></div>
+      <div class="build-heading"><div><h2>Build the sounds</h2><p>Tap the lower-case sounds, left to right. A grown-up can model each sound; hear the word when complete.</p></div></div>
       <div class="build-pictures" id="buildPictures" role="group" aria-label="Choose a picture"></div>
       <div class="build-word-scene"><button class="build-word-pic" type="button" id="buildWordPicture"><span id="buildPictureIcon">🐱</span><strong id="buildPictureName">Cat</strong>🔊</button><div class="build-slots" id="buildSlots"></div></div>
-      <p class="build-feedback" id="buildWordFeedback" role="status" aria-live="polite">Tap the first letter!</p>
+     <p class="build-feedback" id="buildWordFeedback" role="status" aria-live="polite">Tap the first sound!</p>
       <div class="build-letters" id="buildLetters" role="group" aria-label="Letter bricks"></div>
       <div class="build-actions"><button type="button" id="buildRetry">🔄 Build again</button><button type="button" id="buildNext">➡ Next picture</button></div>
     </div>
-    <p class="build-note">No scores, no timers, no wrong-answer noises. The Help and Stop buttons stay below.</p>
+    <div class="build-card" id="buildBubblesArea" hidden>
+      <div class="build-heading"><div><h2>Pop the bubbles!</h2><p>Tap a bubble to pop it. You can ask for more.</p></div></div>
+      <div class="bubble-scene" id="bubbleScene" role="group" aria-label="Bubbles to pop"></div>
+      <p class="build-feedback" id="bubbleFeedback" role="status" aria-live="polite">Tap a bubble!</p>
+      <div class="build-actions bubble-actions">
+        <button id="moreBubbles" type="button">🫧 More bubbles</button>
+        <button id="finishedBubbles" type="button">✋ Finished</button>
+      </div>
+    </div>
+    <p class="build-note">No scores, no timers, no wrong-answer noises. Your communication pictures remain available. Let the child choose when to stop.</p>
   </section>
 
 </main>
@@ -157,7 +185,9 @@ button:disabled{opacity:.55;cursor:default}
 <div class="info"><details><summary>For grown-ups</summary>
 <p>This quick picture-to-speech board is for trying out communication with a young child. <strong>Show, don't test:</strong> adults can tap a picture while saying the words naturally, and allow time for the child to respond in their own way. Do not require them to use it or make eye contact.</p>
 <p>Keep important words such as <strong>Help</strong> and <strong>Stop</strong> available. A child's usual photographs or familiar symbols may work better than these example pictures. This prototype doesn't collect names, messages or usage information. Spoken audio depends on voices available on the device.</p>
-<p>This is a starting point, not a replacement for the child's speech and language therapy or an individual AAC assessment.</p>
+<p>To practise choosing, open <strong>I want</strong> for two large pictures: bubbles or water play. You can reveal other pictures with <strong>More pictures</strong>. When possible, model choices with real objects too. Build &amp; Learn also has a calm bubble-popping activity.</p>
+  <p>Early phonics uses <strong>lower-case sounds</strong>, not letter names. The sound bricks show the letters; a grown-up can model each school's agreed phoneme pronunciation. The app speaks the whole word for blending; browser voices cannot reliably produce individual phonemes.</p>
+  <p>This is a starting point, not a replacement for the child's speech and language therapy or an individual AAC assessment.</p>
 </details></div>
 <script>
 (()=>{
@@ -169,14 +199,19 @@ button:disabled{opacity:.55;cursor:default}
       {id:'toilet',icon:'🚽',label:'Toilet',say:'I need the toilet.'},
       {id:'help',icon:'🙋',label:'Help',say:'Help me, please.'},
       {id:'break',icon:'🛋️',label:'Break',say:'I need a break.'},
+      {id:'quiet',icon:'🤫',label:'Quiet',say:'I need some quiet, please.'},
+      {id:'ear-defenders',icon:'🎧',label:'Ear defenders',say:'I want my ear defenders, please.'},
       {id:'hurt',icon:'🤕',label:'Hurts',say:'Something hurts.'}
     ],
     do:[
+      {id:'bubbles',icon:'🫧',label:'Bubbles',say:'I want bubbles, please.'},
+      {id:'water',icon:'💧',label:'Water',say:'I want water play, please.'},
       {id:'play',icon:'🧩',label:'Play',say:'I want to play.'},
       {id:'outside',icon:'🌳',label:'Outside',say:'I want to go outside.'},
       {id:'book',icon:'📖',label:'Book',say:'I want a book.'},
       {id:'music',icon:'🎵',label:'Music',say:'I want some music.'},
       {id:'cuddle',icon:'🧸',label:'Cuddle',say:'I want a cuddle.'},
+      {id:'foam',icon:'🫧',label:'Foam',say:'I want to play with foam.'},
       {id:'finished',icon:'🏁',label:'Finished',say:'I am finished.'}
     ],
     feel:[
@@ -195,7 +230,7 @@ button:disabled{opacity:.55;cursor:default}
     {id:'stop',icon:'✋',label:'Stop',say:'Stop, please.'}
   ];
   const $=(id)=>document.getElementById(id);
-  let section='need',last=null,voiceOn=true,selected=null;
+  let section='need',last=null,voiceOn=true,selected=null,showAllWants=false;
   try{voiceOn=localStorage.getItem('my-world-voice')!=='off'}catch{}
   function updateSound(){
     $('soundToggle').innerHTML=voiceOn?'🔊 <span>Voice on</span>':'🔇 <span>Voice off</span>';
@@ -238,13 +273,21 @@ button:disabled{opacity:.55;cursor:default}
   }
   function render(){
     const holder=$('cards');holder.replaceChildren();
-    pages[section].forEach(item=>holder.append(makeButton(item)));
+    const choices=section==='do'&&!showAllWants?pages.do.slice(0,2):pages[section];
+    choices.forEach(item=>holder.append(makeButton(item)));
+    const simple=section==='do'&&!showAllWants;
+    holder.classList.toggle('two-choice',simple);
+    $('choiceOptions').hidden=section!=='do';
+    $('choiceHint').textContent=simple?'Choose one picture':'Choose a picture';
+    $('moreChoices').textContent=simple?'More pictures':'Just two pictures';
+    $('moreChoices').setAttribute('aria-expanded',String(showAllWants));
     document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.section===section)));
     if(last)document.querySelectorAll('.card,.core-button').forEach(b=>b.dataset.selected=String(b.dataset.id===last.id));
   }
   document.querySelectorAll('[data-section]').forEach(btn=>btn.addEventListener('click',()=>{
     section=btn.dataset.section;render();
   }));
+  $('moreChoices').addEventListener('click',()=>{showAllWants=!showAllWants;render()});
   coreWords.forEach(item=>$('core').append(makeButton(item,true)));
   $('repeat').addEventListener('click',()=>{if(last)speak(last.say)});
   $('soundToggle').addEventListener('click',()=>{
@@ -268,7 +311,8 @@ button:disabled{opacity:.55;cursor:default}
 const $=id=>document.getElementById(id);
 const words=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const colours=[['Red','#ed876f'],['Blue','#80bff5'],['Yellow','#ffd36d'],['Green','#92d7a8']];
-const vocab=[['CAT','Cat','🐱'],['DOG','Dog','🐶'],['SUN','Sun','☀️'],['CAR','Car','🚗'],['BUS','Bus','🚌'],['HAT','Hat','🧢']];
+// Simple CVC words: lower-case graphemes for initial UK phonics (no 'car' /ar/ digraph).
+const vocab=[['cat','Cat','🐱'],['dog','Dog','🐶'],['sun','Sun','☀️'],['bus','Bus','🚌'],['hat','Hat','🧢'],['pig','Pig','🐷']];
 let placed=[],word=0,letters=0,mode='count';
 function make(tag,className,text){const e=document.createElement(tag);e.className=className||'';if(text!==undefined)e.textContent=text;return e}
 function speak(text){let voice=true;try{voice=localStorage.getItem('my-world-voice')!=='off'}catch{};if(!voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.84;speechSynthesis.speak(u)}catch{}}
@@ -277,12 +321,40 @@ function showCount(){const wall=$('buildWall');wall.replaceChildren();for(let i=
 for(const [name,color] of colours){const b=make('button','build-choice');b.type='button';b.setAttribute('aria-label','Add '+name+' brick');b.append(brick(color),make('span','',name));b.addEventListener('click',()=>{if(placed.length>=10){$('buildCountFeedback').textContent='Ten! Your wall is full!';speak('Ten! You built a big wall!');return}placed.push(color);showCount();const n=placed.length;const text=n===10?'Ten! You built a wall!':words[n]+' '+(n===1?'brick':'bricks')+'!';$('buildCountFeedback').textContent=text;speak(text)});$('buildColours').append(b)}
 $('buildUndo').addEventListener('click',()=>{if(placed.length)placed.pop();showCount();$('buildCountFeedback').textContent=placed.length?words[placed.length]+' bricks':'Your wall is empty';speak(placed.length?words[placed.length]:'Zero')});
 $('buildRestart').addEventListener('click',()=>{placed=[];showCount();$('buildCountFeedback').textContent="Let's build again!";speak("Let's build again!")});
-function showWord(){const w=vocab[word];$('buildPictureIcon').textContent=w[2];$('buildPictureName').textContent=w[1];$('buildWordPicture').setAttribute('aria-label','Hear '+w[1]);const slots=$('buildSlots');slots.replaceChildren();for(let i=0;i<w[0].length;i++){const done=i<letters;const slot=make('div','build-slot'+(done?' filled':''),done?w[0][i]:'•');if(done)slot.style.setProperty('--brick',colours[i%4][1]);slots.append(slot)}const pal=$('buildLetters');pal.replaceChildren();for(let i=0;i<w[0].length;i++){const letter=w[0][i];const b=make('button','build-letter');b.type='button';b.setAttribute('aria-label','Letter '+letter);b.append(brick(colours[i%4][1],letter));b.addEventListener('click',()=>{if(i===letters){letters++;showWord();if(letters===w[0].length){$('buildWordFeedback').textContent='🎉 '+w[1]+'! You built '+w[0]+'!';speak(w[1]+'! You built '+w[0]+'!')}else{$('buildWordFeedback').textContent='Great! Now '+w[0][letters];speak(letter)}}else speak(letter)});pal.append(b)}$('buildWordFeedback').textContent=letters===w[0].length?'🎉 '+w[1]+'! Well done!':'Tap the '+w[0][letters]+' brick!';for(const [i,b] of [...$('buildPictures').children].entries())b.setAttribute('aria-pressed',String(i===word))}
+function showWord(){const w=vocab[word];$('buildPictureIcon').textContent=w[2];$('buildPictureName').textContent=w[1];$('buildWordPicture').setAttribute('aria-label','Hear '+w[1]);const slots=$('buildSlots');slots.replaceChildren();for(let i=0;i<w[0].length;i++){const done=i<letters;const slot=make('div','build-slot'+(done?' filled':''),done?w[0][i]:'•');if(done)slot.style.setProperty('--brick',colours[i%4][1]);slots.append(slot)}const pal=$('buildLetters');pal.replaceChildren();for(let i=0;i<w[0].length;i++){const letter=w[0][i];const b=make('button','build-letter');b.type='button';b.setAttribute('aria-label','Sound '+letter);b.append(brick(colours[i%4][1],letter));b.addEventListener('click',()=>{if(i===letters){letters++;showWord();if(letters===w[0].length){$('buildWordFeedback').textContent='🎉 '+w[1]+'! '+w[0].split('').join(' – ')+' → '+w[0]+'!';speak(w[1]+'! You built '+w[0]+'!')}else{$('buildWordFeedback').textContent='Next sound: '+w[0][letters]}}});pal.append(b)}$('buildWordFeedback').textContent=letters===w[0].length?'🎉 '+w[1]+'! Well done!':'Tap the next sound: '+w[0][letters];for(const [i,b] of [...$('buildPictures').children].entries())b.setAttribute('aria-pressed',String(i===word))}
 for(const [i,w] of vocab.entries()){const b=make('button','build-picture-choice');b.type='button';b.append(make('span','',w[2]),make('strong','',w[1]));b.addEventListener('click',()=>{word=i;letters=0;showWord();speak(w[1])});$('buildPictures').append(b)}
 $('buildNext').addEventListener('click',()=>{word=(word+1)%vocab.length;letters=0;showWord();speak(vocab[word][1])});$('buildRetry').addEventListener('click',()=>{letters=0;showWord();speak(vocab[word][1])});$('buildWordPicture').addEventListener('click',()=>speak(vocab[word][1]));
-function switchGame(next){mode=next;$('buildCountArea').hidden=next!=='count';$('buildWordsArea').hidden=next!=='words';$('buildCountTab').setAttribute('aria-pressed',String(next==='count'));$('buildWordsTab').setAttribute('aria-pressed',String(next==='words'))}
-$('buildCountTab').addEventListener('click',()=>switchGame('count'));$('buildWordsTab').addEventListener('click',()=>switchGame('words'));
-function openBuild(open){$('buildPanel').hidden=!open;$('cards').hidden=open;$('buildLaunch').setAttribute('aria-pressed',String(open));$('sectionNav').setAttribute('aria-label',open?'Choose game or pictures':'Choose pictures');}
+// Cause-and-effect bubble play with very large targets, no countdown and no need to wait.
+let popped=0;
+function renderBubbles(){
+ const scene=$('bubbleScene');scene.replaceChildren();popped=0;
+ for(let i=0;i<6;i++){
+  const bubble=make('button','bubble');bubble.type='button';
+  bubble.setAttribute('aria-label','Pop bubble '+(i+1));
+  bubble.dataset.index=String(i);
+  bubble.addEventListener('click',()=>{
+   if(bubble.hidden)return;
+   bubble.hidden=true;popped++;
+   const word=popped===6?'All bubbles popped! More bubbles?':'Pop! '+words[popped]+'.';
+   $('bubbleFeedback').textContent=word;
+   speak(popped===6?'More bubbles?':'Pop! '+words[popped]);
+  });
+  scene.append(bubble);
+ }
+ $('bubbleFeedback').textContent='Tap a bubble!';
+}
+$('moreBubbles').addEventListener('click',()=>{
+ renderBubbles();$('bubbleFeedback').textContent='More bubbles!';
+ speak('More bubbles, please.');
+});
+$('finishedBubbles').addEventListener('click',()=>{
+ $('bubbleFeedback').textContent='Finished. Thank you!';
+ speak('I am finished.');
+});
+renderBubbles();
+function switchGame(next){mode=next;$('buildCountArea').hidden=next!=='count';$('buildWordsArea').hidden=next!=='words';$('buildBubblesArea').hidden=next!=='bubbles';$('buildCountTab').setAttribute('aria-pressed',String(next==='count'));$('buildWordsTab').setAttribute('aria-pressed',String(next==='words'));$('buildBubblesTab').setAttribute('aria-pressed',String(next==='bubbles'))}
+$('buildCountTab').addEventListener('click',()=>switchGame('count'));$('buildWordsTab').addEventListener('click',()=>switchGame('words'));$('buildBubblesTab').addEventListener('click',()=>switchGame('bubbles'));
+function openBuild(open){$('buildPanel').hidden=!open;$('cards').hidden=open;$('choiceOptions').hidden=open||document.querySelector('[data-section="do"]').getAttribute('aria-pressed')!=='true';$('buildLaunch').setAttribute('aria-pressed',String(open));if(open)document.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed','false'));$('sectionNav').setAttribute('aria-label',open?'Choose game or pictures':'Choose pictures');}
 $('buildLaunch').addEventListener('click',()=>openBuild(true));document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>openBuild(false)));
 showCount();showWord();switchGame('count');
 if(location.hash==='#build')openBuild(true);
